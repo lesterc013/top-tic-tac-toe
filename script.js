@@ -13,30 +13,50 @@ function Gameboard() {
     board.push(new Array(numCols).fill(0));
   }
 
-  // Getter for board to see what the state is
-  const getBoard = () => board;
+  const getBoardState = () => board;
 
-  const setBoard = (boardToUse) => {
-    board = boardToUse;
-  };
-
-  // Displaying in the console to see whats going on
-  const displayBoard = () => {
+  const getBoardAsString = () => {
     let displayString = "";
     board.forEach((row) => {
       displayString += `${row}\n`;
     });
     displayString += `----------\n`;
-    console.log(displayString);
+    return displayString;
   };
 
-  // Select a spot on the board
+  /**
+   * Tries to update the board state based on the player mark and the x,y coordinate provided.
+   * Validates whether the coordinate can be marked i.e. if it has not been chosen yet.
+   * @param {char} playerMark: To indicate the specific player's choice on the board.
+   * @param {number} x: X coordinate of the choice.
+   * @param {number} y: Y coordinate of the choice.
+   * @returns {boolean} boolean of the selection.
+   */
   const selectSpot = (playerMark, x, y) => {
-    // TODO: What if the x, y has already been selected?
+    if (x < 0 || x >= numRows) {
+      console.log(`X Coordinate ${x} is out of bounds. Choose another spot.`);
+      return false;
+    }
+
+    if (y < 0 || y >= numCols) {
+      console.log(`Y Coordinate ${y} is out of bounds. Choose another spot.`);
+      return false;
+    }
+
+    if (board[x][y] !== 0) {
+      console.log(`Coordinate ${x}, ${y} is taken. Choose another spot.`);
+      return false;
+    }
+
     board[x][y] = playerMark;
+    return true;
   };
 
-  return { getBoardState: getBoard, setBoard, displayBoard, selectSpot };
+  return {
+    getBoardState,
+    getBoardAsString,
+    selectSpot,
+  };
 }
 
 // Player factory
@@ -54,13 +74,49 @@ function Player(playerNumber) {
 // Asks the active player for the choice
 // Checks the game state for game over (someone wins or draw)
 function Controller() {
-  let gameBoard = Gameboard();
+  /**
+   * Inits the game and controls the event loop.
+   */
+  function playGame() {
+    console.log("Game start");
+    let gameBoard = Gameboard();
+    const playerOne = Player(1);
+    const playerTwo = Player(2);
+    let currentPlayer = playerOne;
+    let keepRunning = true;
 
-  const playerOne = Player(1);
-  const playerTwo = Player(2);
-  let currentPlayer = playerOne;
+    while (keepRunning) {
+      // Ask current player for choice
+      // Assume we will get the right input cos I will be tagging it to the UI row and col index anyways
+      updateBoardWithUserChoice(gameBoard, currentPlayer);
 
-  console.log("Game start");
+      // Update gameboard state with choice
+      // checkWinner
+      // true - log out current player as winner. end game
+      // checkDraw
+      // true - log out draw as conclusion. end game
+      // Switch current player to the other one
+      // Repeat from the top
+    }
+  }
+
+  function updateBoardWithUserChoice(gameBoardObj, currentPlayer) {
+    let keepAskingUserChoice = true;
+    while (keepAskingUserChoice) {
+      const userChoice = prompt(
+        `Player X. Please provide your x, y coordinate. Space separated`,
+      )
+        .split(" ")
+        .map((choice) => parseInt(choice));
+      // The only invalid input is if the choice has already been filled but that should happen in the selectSpot method.
+      if (gameBoardObj.selectSpot(currentPlayer.getMark(), ...userChoice)) {
+        alert(gameBoardObj.displayBoard());
+        keepAskingUserChoice = false;
+      } else {
+        alert("Invalid choice. Try again");
+      }
+    }
+  }
 
   /**
    * Checks a board for a winning combination or not.
@@ -150,7 +206,8 @@ function Controller() {
     return true;
   }
 
-  return { checkWinner, checkDraw };
+  return { checkWinner, checkDraw, playGame };
 }
 
 const controller = Controller();
+controller.playGame();
