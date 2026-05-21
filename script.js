@@ -74,28 +74,35 @@ function Player(playerNumber) {
 // Asks the active player for the choice
 // Checks the game state for game over (someone wins or draw)
 function Controller() {
-  /**
-   * Inits the game and controls the event loop.
-   */
+  console.log("Game start");
+  const gameBoard = Gameboard();
+  const playerOne = Player(1);
+  const playerTwo = Player(2);
+
   function playGame() {
-    console.log("Game start");
-    let gameBoard = Gameboard();
-    const playerOne = Player(1);
-    const playerTwo = Player(2);
     let currentPlayer = playerOne;
     let keepRunning = true;
 
     while (keepRunning) {
       // Ask current player for choice
       // Assume we will get the right input cos I will be tagging it to the UI row and col index anyways
+      // Update gameboard state with choice
       updateBoardWithUserChoice(gameBoard, currentPlayer);
 
-      // Update gameboard state with choice
       // checkWinner
-      // true - log out current player as winner. end game
-      // checkDraw
-      // true - log out draw as conclusion. end game
-      // Switch current player to the other one
+      if (checkWinner(gameBoard.getBoardState())) {
+        // true - log out current player as winner. end game
+        console.log(`Winner is Player ${currentPlayer.getMark()}.`);
+        keepRunning = false;
+        // checkDraw
+      } else if (checkDraw(gameBoard.getBoardState())) {
+        // true - log out draw as conclusion. end game
+        console.log(`No more spots left. Its a draw`);
+        keepRunning = false;
+      } else {
+        // Switch current player to the other one
+        console.log("Switch Player");
+      }
       // Repeat from the top
     }
   }
@@ -110,7 +117,7 @@ function Controller() {
         .map((choice) => parseInt(choice));
       // The only invalid input is if the choice has already been filled but that should happen in the selectSpot method.
       if (gameBoardObj.selectSpot(currentPlayer.getMark(), ...userChoice)) {
-        alert(gameBoardObj.displayBoard());
+        alert(gameBoardObj.getBoardAsString());
         keepAskingUserChoice = false;
       } else {
         alert("Invalid choice. Try again");
