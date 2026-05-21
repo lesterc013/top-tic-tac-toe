@@ -226,39 +226,19 @@ function UiController() {
 
     // Attach event listener to container to handle when a cell is clicked.
     gameBoardContainer.addEventListener("click", (e) => {
-      handleCellSelected(
-        e,
-        gameBoardObj.getBoardState(),
-        gameBoardContainer,
-        messageDiv,
-      );
+      // playOneTurn based on the xy selected
+      const xCoordinate = e.target.getAttribute("x");
+      const yCoordinate = e.target.getAttribute("y");
+      const resultOfTurn = gameController.playOneTurn(xCoordinate, yCoordinate);
+      // render the gameBoard based on the new state
+      renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
+      // Display correct message
+      renderMessage(messageDiv, resultOfTurn);
     });
   }
 
-  function handleCellSelected(e, boardArray, boardContainer, messageDiv) {
-    const xCoordinate = e.target.getAttribute("x");
-    const yCoordinate = e.target.getAttribute("y");
-    const resultOfTurn = gameController.playOneTurn(xCoordinate, yCoordinate);
-
-    // Need to update how the grid looks based on the new board state.
-    renderGameBoardContent(boardArray, boardContainer);
-
-    // Need to display the correct message based on the status returned
-    switch (resultOfTurn.status) {
-      case "win":
-        messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} won.`;
-        break;
-      case "draw":
-        messageDiv.textContent = `Game is a draw`;
-        break;
-      case "next":
-        messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} turn to select.`;
-        break;
-      case "repeat":
-        messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} please select valid choice.`;
-    }
-  }
-
+  // Yes this is sub-optimal cos I am constantly removing and recreating all html elements in the container.
+  // For now my focus is on understanding how to create self-contained modules to work together.
   function renderGameBoardContent(boardArray, boardContainer) {
     boardContainer.replaceChildren();
 
@@ -271,6 +251,22 @@ function UiController() {
         gameCellElement.textContent = boardArray[rowIdx][colIdx];
         boardContainer.appendChild(gameCellElement);
       }
+    }
+  }
+
+  function renderMessage(messageDiv, resultOfTurn) {
+    switch (resultOfTurn.status) {
+      case "win":
+        messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} won.`;
+        break;
+      case "draw":
+        messageDiv.textContent = `Game is a draw`;
+        break;
+      case "next":
+        messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} turn to select.`;
+        break;
+      case "repeat":
+        messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} please select valid choice.`;
     }
   }
 
