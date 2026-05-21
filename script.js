@@ -209,28 +209,39 @@ function GameController(gameBoardObj) {
 }
 
 function UiController() {
+  // All these are states cos I only want one instance and every helper in here requires access to them.
   const gameBoardObj = Gameboard();
   const gameController = GameController(gameBoardObj);
-
-  // Initial population of the cells in the gameBoard
-  const initialBoardArray = gameBoardObj.getBoardState();
   const gameBoardContainer = document.querySelector(".gameBoard");
-  renderGameBoardContent(initialBoardArray, gameBoardContainer);
 
-  // Attach event listener to container to handle when a cell is clicked.
-  gameBoardContainer.addEventListener("click", handleCellSelected);
+  function startGame() {
+    // TODO: If we want to make a restart function, then we will need to have a "reset" board state in Gameboard.
+    // Initial population of the cells in the gameBoard
+    renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
 
-  // Store reference to the message div.
-  const messageDiv = document.querySelector(".message");
-  messageDiv.textContent = `Player ${gameController.getCurrentPlayer().getMark()} turn to select`;
+    // Store reference to the message div.
+    const messageDiv = document.querySelector(".message");
+    // TODO: Reset function - need to reset the GameController state also.
+    messageDiv.textContent = `Player ${gameController.getCurrentPlayer().getMark()} turn to select`;
 
-  function handleCellSelected(e) {
+    // Attach event listener to container to handle when a cell is clicked.
+    gameBoardContainer.addEventListener("click", (e) => {
+      handleCellSelected(
+        e,
+        gameBoardObj.getBoardState(),
+        gameBoardContainer,
+        messageDiv,
+      );
+    });
+  }
+
+  function handleCellSelected(e, boardArray, boardContainer, messageDiv) {
     const xCoordinate = e.target.getAttribute("x");
     const yCoordinate = e.target.getAttribute("y");
     const resultOfTurn = gameController.playOneTurn(xCoordinate, yCoordinate);
 
     // Need to update how the grid looks based on the new board state.
-    renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
+    renderGameBoardContent(boardArray, boardContainer);
 
     // Need to display the correct message based on the status returned
     switch (resultOfTurn.status) {
@@ -262,6 +273,9 @@ function UiController() {
       }
     }
   }
+
+  return { startGame };
 }
 
 const uiController = UiController();
+uiController.startGame();
