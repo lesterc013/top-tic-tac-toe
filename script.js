@@ -80,9 +80,9 @@ function Controller() {
   const playerTwo = Player(2);
 
   function playGame() {
-    let currentPlayer = playerOne;
     let keepRunning = true;
     const playerSwitcher = createPlayerSwitcher([playerOne, playerTwo]);
+    let currentPlayer = playerSwitcher.getNextPlayer();
 
     while (keepRunning) {
       // Ask current player for choice
@@ -103,7 +103,6 @@ function Controller() {
       } else {
         // Switch current player to the other one
         currentPlayer = playerSwitcher.getNextPlayer();
-        console.log("Current player now: ", currentPlayer.getMark());
       }
     }
   }
@@ -113,8 +112,9 @@ function Controller() {
     let index = 0;
 
     function getNextPlayer() {
+      const nextPlayer = players[index];
       index = (index + 1) % players.length;
-      return players[index];
+      return nextPlayer;
     }
 
     return { getNextPlayer };
@@ -124,7 +124,7 @@ function Controller() {
     let keepAskingUserChoice = true;
     while (keepAskingUserChoice) {
       const userChoice = prompt(
-        `Player X. Please provide your x, y coordinate. Space separated`,
+        `Player ${currentPlayer.getMark()}. Please provide your x, y coordinate. Space separated`,
       )
         .split(" ")
         .map((choice) => parseInt(choice));
@@ -163,11 +163,8 @@ function Controller() {
     for (let row = 0; row < board.length; row++) {
       const currRow = board[row];
       if (checkOneArrayForWinner(currRow)) {
-        console.log(`Found all same in row ${row}`);
         return true;
       }
-
-      console.log(`This row ${row} has no winner. Move on`);
     }
 
     // Check col
@@ -177,11 +174,8 @@ function Controller() {
         (rowOfElements) => rowOfElements[colIndex],
       );
       if (checkOneArrayForWinner(currColElements)) {
-        console.log(`Found all same in col ${colIndex}`);
         return true;
       }
-
-      console.log(`This col ${colIndex} has no winner. Move on`);
     }
 
     // Build the array of diagonal elements from the n*n matrix
@@ -193,16 +187,13 @@ function Controller() {
     }
     // Check diagonals
     if (checkOneArrayForWinner(fromLeftDiagonal)) {
-      console.log(`Found winner in left diagonal`);
       return true;
     }
 
     if (checkOneArrayForWinner(fromRightDiagonal)) {
-      console.log(`Found winner in right diagonal`);
       return true;
     }
 
-    console.log(`No winner at all`);
     return false;
   }
 
@@ -215,18 +206,14 @@ function Controller() {
     for (let rowIdx = 0; rowIdx < board.length; rowIdx++) {
       const row = board[rowIdx];
       if (row.some((element) => element === 0)) {
-        console.log(
-          `There is still available slot in row ${rowIdx}. Continue playing.`,
-        );
         return false;
       }
     }
 
-    console.log("No more slots left. Draw");
     return true;
   }
 
-  return { checkWinner, checkDraw, playGame };
+  return { playGame };
 }
 
 const controller = Controller();
