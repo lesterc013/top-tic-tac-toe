@@ -80,6 +80,10 @@ function GameController(gameBoardObj) {
   const playerSwitcher = createPlayerSwitcher([playerOne, playerTwo]);
   let currentPlayer = playerSwitcher.getNextPlayer();
 
+  function getCurrentPlayer() {
+    return currentPlayer;
+  }
+
   function playOneTurn(x, y) {
     // If a false, tell the user an invalid choice made
     if (!updateBoardWithUserChoice(x, y, currentPlayer)) {
@@ -201,7 +205,7 @@ function GameController(gameBoardObj) {
     return true;
   }
 
-  return { playOneTurn };
+  return { playOneTurn, getCurrentPlayer };
 }
 
 function UiController() {
@@ -213,18 +217,35 @@ function UiController() {
   const gameBoardContainer = document.querySelector(".gameBoard");
   renderGameBoardContent(initialBoardArray, gameBoardContainer);
 
-  // Event listener when a cell is clicked
+  // Attach event listener to container to handle when a cell is clicked.
   gameBoardContainer.addEventListener("click", handleCellSelected);
+
+  // Store reference to the message div.
+  const messageDiv = document.querySelector(".message");
+  messageDiv.textContent = `Player ${gameController.getCurrentPlayer().getMark()} turn to select`;
 
   function handleCellSelected(e) {
     const xCoordinate = e.target.getAttribute("x");
     const yCoordinate = e.target.getAttribute("y");
-    const resultObj = gameController.playOneTurn(xCoordinate, yCoordinate);
+    const resultOfTurn = gameController.playOneTurn(xCoordinate, yCoordinate);
 
     // Need to update how the grid looks based on the new board state.
     renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
 
     // Need to display the correct message based on the status returned
+    switch (resultOfTurn.status) {
+      case "win":
+        messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} won.`;
+        break;
+      case "draw":
+        messageDiv.textContent = `Game is a draw`;
+        break;
+      case "next":
+        messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} turn to select.`;
+        break;
+      case "repeat":
+        messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} please select valid choice.`;
+    }
   }
 
   function renderGameBoardContent(boardArray, boardContainer) {
