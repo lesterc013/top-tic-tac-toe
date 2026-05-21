@@ -64,7 +64,7 @@ function Controller() {
 
   /**
    * Checks a board for a winning combination or not.
-   * @param {number[[]]} board - 2D array representing the board to check
+   * @param {number[][]} board - 2D array representing the board to check
    * @returns {boolean} Whether winner or not
    */
   function checkWinner(board) {
@@ -130,7 +130,27 @@ function Controller() {
     return false;
   }
 
-  return { checkWinner };
+  /**
+   * Checks board for a draw case meaning there are no more available lots left.
+   * @param {number[][]} board
+   * @returns {boolean}
+   */
+  function checkDraw(board) {
+    for (let rowIdx = 0; rowIdx < board.length; rowIdx++) {
+      const row = board[rowIdx];
+      if (row.some((element) => element === 0)) {
+        console.log(
+          `There is still available slot in row ${rowIdx}. Continue playing.`,
+        );
+        return false;
+      }
+    }
+
+    console.log("No more slots left. Draw");
+    return true;
+  }
+
+  return { checkWinner, checkDraw };
 }
 
 const controller = Controller();
