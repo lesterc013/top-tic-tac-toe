@@ -82,6 +82,7 @@ function Controller() {
   function playGame() {
     let currentPlayer = playerOne;
     let keepRunning = true;
+    const playerSwitcher = createPlayerSwitcher([playerOne, playerTwo]);
 
     while (keepRunning) {
       // Ask current player for choice
@@ -101,10 +102,22 @@ function Controller() {
         keepRunning = false;
       } else {
         // Switch current player to the other one
-        console.log("Switch Player");
+        currentPlayer = playerSwitcher.getNextPlayer();
+        console.log("Current player now: ", currentPlayer.getMark());
       }
-      // Repeat from the top
     }
+  }
+
+  function createPlayerSwitcher(players) {
+    // Using closure, I maintain the own internal state of index so that I can use it to do the wrap around trick.
+    let index = 0;
+
+    function getNextPlayer() {
+      index = (index + 1) % players.length;
+      return players[index];
+    }
+
+    return { getNextPlayer };
   }
 
   function updateBoardWithUserChoice(gameBoardObj, currentPlayer) {
