@@ -84,7 +84,10 @@ function GameController(gameBoardObj) {
     // If a false, tell the user an invalid choice made
     if (!updateBoardWithUserChoice(x, y, currentPlayer)) {
       console.log("Invalid choice");
-      return;
+      return {
+        status: "repeat",
+        currentPlayerMark: currentPlayer.getMark(),
+      };
     }
 
     // valid choice - board would be updated. Then do the checks for end game.
@@ -93,15 +96,25 @@ function GameController(gameBoardObj) {
     if (checkWinner(gameBoardObj.getBoardState())) {
       // true - log out current player as winner. end game
       console.log(`Winner is Player ${currentPlayer.getMark()}.`);
-      keepRunning = false;
+      return {
+        status: "win",
+        currentPlayerMark: currentPlayer.getMark(),
+      };
       // checkDraw
     } else if (checkDraw(gameBoardObj.getBoardState())) {
       // true - log out draw as conclusion. end game
       console.log(`No more spots left. Its a draw`);
-      keepRunning = false;
+      return {
+        status: "draw",
+        currentPlayerMark: currentPlayer.getMark(),
+      };
     } else {
       // Switch current player to the other one
       currentPlayer = playerSwitcher.getNextPlayer();
+      return {
+        status: "next",
+        currentPlayerMark: currentPlayer.getMark(),
+      };
     }
   }
 
@@ -196,25 +209,38 @@ function UiController() {
   const gameController = GameController(gameBoardObj);
 
   // Initial population of the cells in the gameBoard
-  const gameBoardContainer = document.querySelector(".gameBoard");
   const initialBoardArray = gameBoardObj.getBoardState();
-  for (let rowIdx = 0; rowIdx < initialBoardArray.length; rowIdx++) {
-    for (let colIdx = 0; colIdx < initialBoardArray[0].length; colIdx++) {
-      const gameCellElement = document.createElement("div");
-      gameCellElement.className = "game-cell";
-      gameCellElement.setAttribute("x", `${rowIdx}`);
-      gameCellElement.setAttribute("y", `${colIdx}`);
-      gameCellElement.textContent = initialBoardArray[rowIdx][colIdx];
-      gameBoardContainer.appendChild(gameCellElement);
-    }
-  }
+  const gameBoardContainer = document.querySelector(".gameBoard");
+  renderGameBoardContent(initialBoardArray, gameBoardContainer);
 
   // Event listener when a cell is clicked
-  gameBoardContainer.addEventListener("click", (e) => {
+  gameBoardContainer.addEventListener("click", handleCellSelected);
+
+  function handleCellSelected(e) {
     const xCoordinate = e.target.getAttribute("x");
     const yCoordinate = e.target.getAttribute("y");
-    gameController.playOneTurn(xCoordinate, yCoordinate);
-  });
+    const resultObj = gameController.playOneTurn(xCoordinate, yCoordinate);
+
+    // Need to update how the grid looks based on the new board state.
+    renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
+
+    // Need to display the correct message based on the status returned
+  }
+
+  function renderGameBoardContent(boardArray, boardContainer) {
+    boardContainer.replaceChildren();
+
+    for (let rowIdx = 0; rowIdx < boardArray.length; rowIdx++) {
+      for (let colIdx = 0; colIdx < boardArray[0].length; colIdx++) {
+        const gameCellElement = document.createElement("div");
+        gameCellElement.className = "game-cell";
+        gameCellElement.setAttribute("x", `${rowIdx}`);
+        gameCellElement.setAttribute("y", `${colIdx}`);
+        gameCellElement.textContent = boardArray[rowIdx][colIdx];
+        boardContainer.appendChild(gameCellElement);
+      }
+    }
+  }
 }
 
 const uiController = UiController();
