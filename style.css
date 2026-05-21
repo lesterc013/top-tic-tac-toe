@@ -14,3 +14,13 @@ body {
   font-size: var(--standard-font-size);
   height: 100%;
 }
+
+.gameBoard {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+}
+
+.game-cell {
+  border: 1px solid black;
+}
