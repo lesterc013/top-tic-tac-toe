@@ -4,20 +4,20 @@
 // Retrieving the details of the board when called
 function Gameboard() {
   // 2D 3x3 matrix - which is an array inside an array
-  let board = [];
+  let gameBoardArray = [];
   const numRows = 3;
   const numCols = 3;
 
   // Board is created when the Gameboard is invoked.
   for (let i = 0; i < numRows; i++) {
-    board.push(new Array(numCols).fill(0));
+    gameBoardArray.push(new Array(numCols).fill(0));
   }
 
-  const getBoardState = () => board;
+  const getBoardState = () => gameBoardArray;
 
   const getBoardAsString = () => {
     let displayString = "";
-    board.forEach((row) => {
+    gameBoardArray.forEach((row) => {
       displayString += `${row}\n`;
     });
     displayString += `----------\n`;
@@ -43,12 +43,12 @@ function Gameboard() {
       return false;
     }
 
-    if (board[x][y] !== 0) {
+    if (gameBoardArray[x][y] !== 0) {
       console.log(`Coordinate ${x}, ${y} is taken. Choose another spot.`);
       return false;
     }
 
-    board[x][y] = playerMark;
+    gameBoardArray[x][y] = playerMark;
     return true;
   };
 
@@ -73,82 +73,59 @@ function Player(playerNumber) {
 // Creates the Players
 // Asks the active player for the choice
 // Checks the game state for game over (someone wins or draw)
-function Controller() {
+function GameController(gameBoardObj) {
   console.log("Game start");
-  const gameBoard = Gameboard();
   const playerOne = Player(1);
   const playerTwo = Player(2);
+  const playerSwitcher = createPlayerSwitcher([playerOne, playerTwo]);
+  let currentPlayer = playerSwitcher.getNextPlayer();
 
-  function playGame() {
-    let keepRunning = true;
-    const playerSwitcher = createPlayerSwitcher([playerOne, playerTwo]);
-    let currentPlayer = playerSwitcher.getNextPlayer();
+  function playOneTurn(x, y) {
+    // If a false, tell the user an invalid choice made
+    if (!updateBoardWithUserChoice(x, y, currentPlayer)) {
+      console.log("Invalid choice");
+      return;
+    }
 
-    while (keepRunning) {
-      // Ask current player for choice
-      // Assume we will get the right input cos I will be tagging it to the UI row and col index anyways
-      // Update gameboard state with choice
-      updateBoardWithUserChoice(gameBoard, currentPlayer);
+    // valid choice - board would be updated. Then do the checks for end game.
 
-      // checkWinner
-      if (checkWinner(gameBoard.getBoardState())) {
-        // true - log out current player as winner. end game
-        console.log(`Winner is Player ${currentPlayer.getMark()}.`);
-        keepRunning = false;
-        // checkDraw
-      } else if (checkDraw(gameBoard.getBoardState())) {
-        // true - log out draw as conclusion. end game
-        console.log(`No more spots left. Its a draw`);
-        keepRunning = false;
-      } else {
-        // Switch current player to the other one
-        currentPlayer = playerSwitcher.getNextPlayer();
-      }
+    // checkWinner
+    if (checkWinner(gameBoardObj.getBoardState())) {
+      // true - log out current player as winner. end game
+      console.log(`Winner is Player ${currentPlayer.getMark()}.`);
+      keepRunning = false;
+      // checkDraw
+    } else if (checkDraw(gameBoardObj.getBoardState())) {
+      // true - log out draw as conclusion. end game
+      console.log(`No more spots left. Its a draw`);
+      keepRunning = false;
+    } else {
+      // Switch current player to the other one
+      currentPlayer = playerSwitcher.getNextPlayer();
     }
   }
 
-  function createPlayerSwitcher(players) {
+  function createPlayerSwitcher(playersArray) {
     // Using closure, I maintain the own internal state of index so that I can use it to do the wrap around trick.
     let index = 0;
 
     function getNextPlayer() {
-      const nextPlayer = players[index];
-      index = (index + 1) % players.length;
+      const nextPlayer = playersArray[index];
+      index = (index + 1) % playersArray.length;
       return nextPlayer;
     }
 
     return { getNextPlayer };
   }
 
-  function updateBoardWithUserChoice(gameBoardObj, currentPlayer) {
-    let keepAskingUserChoice = true;
-    while (keepAskingUserChoice) {
-      const userChoice = prompt(
-        `Player ${currentPlayer.getMark()}. Please provide your x, y coordinate. Space separated`,
-      )
-        .split(" ")
-        .map((choice) => parseInt(choice));
-      // The only invalid input is if the choice has already been filled but that should happen in the selectSpot method.
-      if (gameBoardObj.selectSpot(currentPlayer.getMark(), ...userChoice)) {
-        alert(gameBoardObj.getBoardAsString());
-        keepAskingUserChoice = false;
-      } else {
-        alert("Invalid choice. Try again");
-      }
-    }
+  function updateBoardWithUserChoice(x, y, currentPlayer) {
+    const userChoice = [parseInt(x), parseInt(y)];
+    // The only invalid input is if the choice has already been filled but that should happen in the selectSpot method.
+    return gameBoardObj.selectSpot(currentPlayer.getMark(), ...userChoice);
   }
 
-  /**
-   * Checks a board for a winning combination or not.
-   * @param {number[][]} board - 2D array representing the board to check
-   * @returns {boolean} Whether winner or not
-   */
-  function checkWinner(board) {
-    /**
-     * Checks a single array of elements representing either row, col or diagonal for a winner or not.
-     * @param {number[]} arr - 1D array representing the elements to check for a winner.
-     * @returns {boolean}
-     */
+  // board is a 2D array
+  function checkWinner(gameBoardArray) {
     function checkOneArrayForWinner(arr) {
       const firstElement = arr[0];
       // Checks if the firstElement is unfilled - if so, return false.
@@ -160,17 +137,17 @@ function Controller() {
     }
 
     // Check row if got winner
-    for (let row = 0; row < board.length; row++) {
-      const currRow = board[row];
+    for (let row = 0; row < gameBoardArray.length; row++) {
+      const currRow = gameBoardArray[row];
       if (checkOneArrayForWinner(currRow)) {
         return true;
       }
     }
 
     // Check col
-    for (let colIndex = 0; colIndex < board[0].length; colIndex++) {
+    for (let colIndex = 0; colIndex < gameBoardArray[0].length; colIndex++) {
       // Extract out a col's elements.
-      const currColElements = board.map(
+      const currColElements = gameBoardArray.map(
         (rowOfElements) => rowOfElements[colIndex],
       );
       if (checkOneArrayForWinner(currColElements)) {
@@ -181,9 +158,11 @@ function Controller() {
     // Build the array of diagonal elements from the n*n matrix
     const fromLeftDiagonal = [];
     const fromRightDiagonal = [];
-    for (let row = 0; row < board.length; row++) {
-      fromLeftDiagonal.push(board[row][row]);
-      fromRightDiagonal.push(board[row][board.length - 1 - row]);
+    for (let row = 0; row < gameBoardArray.length; row++) {
+      fromLeftDiagonal.push(gameBoardArray[row][row]);
+      fromRightDiagonal.push(
+        gameBoardArray[row][gameBoardArray.length - 1 - row],
+      );
     }
     // Check diagonals
     if (checkOneArrayForWinner(fromLeftDiagonal)) {
@@ -197,14 +176,10 @@ function Controller() {
     return false;
   }
 
-  /**
-   * Checks board for a draw case meaning there are no more available lots left.
-   * @param {number[][]} board
-   * @returns {boolean}
-   */
-  function checkDraw(board) {
-    for (let rowIdx = 0; rowIdx < board.length; rowIdx++) {
-      const row = board[rowIdx];
+  // board is a 2D array.
+  function checkDraw(gameBoardArray) {
+    for (let rowIdx = 0; rowIdx < gameBoardArray.length; rowIdx++) {
+      const row = gameBoardArray[rowIdx];
       if (row.some((element) => element === 0)) {
         return false;
       }
@@ -213,8 +188,33 @@ function Controller() {
     return true;
   }
 
-  return { playGame };
+  return { playOneTurn };
 }
 
-const controller = Controller();
-controller.playGame();
+function UiController() {
+  const gameBoardObj = Gameboard();
+  const gameController = GameController(gameBoardObj);
+
+  // Initial population of the cells in the gameBoard
+  const gameBoardContainer = document.querySelector(".gameBoard");
+  const initialBoardArray = gameBoardObj.getBoardState();
+  for (let rowIdx = 0; rowIdx < initialBoardArray.length; rowIdx++) {
+    for (let colIdx = 0; colIdx < initialBoardArray[0].length; colIdx++) {
+      const gameCellElement = document.createElement("div");
+      gameCellElement.className = "game-cell";
+      gameCellElement.setAttribute("x", `${rowIdx}`);
+      gameCellElement.setAttribute("y", `${colIdx}`);
+      gameCellElement.textContent = initialBoardArray[rowIdx][colIdx];
+      gameBoardContainer.appendChild(gameCellElement);
+    }
+  }
+
+  // Event listener when a cell is clicked
+  gameBoardContainer.addEventListener("click", (e) => {
+    const xCoordinate = e.target.getAttribute("x");
+    const yCoordinate = e.target.getAttribute("y");
+    gameController.playOneTurn(xCoordinate, yCoordinate);
+  });
+}
+
+const uiController = UiController();
