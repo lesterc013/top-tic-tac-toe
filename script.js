@@ -36,7 +36,7 @@ function Gameboard() {
     board[x][y] = playerMark;
   };
 
-  return { getBoard, setBoard, displayBoard, selectSpot };
+  return { getBoardState: getBoard, setBoard, displayBoard, selectSpot };
 }
 
 // Player factory
@@ -62,32 +62,30 @@ function Controller() {
 
   console.log("Game start");
 
-  function testCheckWinner(boardToTest) {
-    console.log(`Testing checkWinner for board: ${boardToTest}`);
-    // TODO: setBoard is a smell. You added a setter to Gameboard purely to serve testing — that's the test bending your production design. A better instinct is to ask "how do I test without mutating my design?"
-    gameBoard.setBoard(boardToTest);
-    checkWinner();
-  }
-
-  // Know starting element
-  // If next element is different, false
-  // Else continue - until finish then is true
-  function checkWinner() {
-    // The helper within this is used to test a single array of elements for a winning combination
-    // Return true or false depending on winner or not.
+  /**
+   * Checks a board for a winning combination or not.
+   * @param {number[[]]} board - 2D array representing the board to check
+   * @returns {boolean} Whether winner or not
+   */
+  function checkWinner(board) {
+    /**
+     * Checks a single array of elements representing either row, col or diagonal for a winner or not.
+     * @param {number[]} arr - 1D array representing the elements to check for a winner.
+     * @returns {boolean}
+     */
     function checkOneArrayForWinner(arr) {
       const firstElement = arr[0];
+      // Checks if the firstElement is unfilled - if so, return false.
       if (firstElement === 0) {
         return false;
       }
+      // Then, return bool whether every element within this array is the same i.e. a winner.
       return arr.every((element) => element === firstElement);
     }
 
-    const currentBoardState = gameBoard.getBoard();
-
     // Check row if got winner
-    for (let row = 0; row < currentBoardState.length; row++) {
-      const currRow = currentBoardState[row];
+    for (let row = 0; row < board.length; row++) {
+      const currRow = board[row];
       if (checkOneArrayForWinner(currRow)) {
         console.log(`Found all same in row ${row}`);
         return true;
@@ -97,9 +95,9 @@ function Controller() {
     }
 
     // Check col
-    for (let colIndex = 0; colIndex < currentBoardState[0].length; colIndex++) {
-      // Because of the 2D matrix, we need to use map to for each row of elements, extract out that col's element
-      const currColElements = currentBoardState.map(
+    for (let colIndex = 0; colIndex < board[0].length; colIndex++) {
+      // Extract out a col's elements.
+      const currColElements = board.map(
         (rowOfElements) => rowOfElements[colIndex],
       );
       if (checkOneArrayForWinner(currColElements)) {
@@ -113,11 +111,9 @@ function Controller() {
     // Build the array of diagonal elements from the n*n matrix
     const fromLeftDiagonal = [];
     const fromRightDiagonal = [];
-    for (let row = 0; row < currentBoardState.length; row++) {
-      fromLeftDiagonal.push(currentBoardState[row][row]);
-      fromRightDiagonal.push(
-        currentBoardState[row][currentBoardState.length - 1 - row],
-      );
+    for (let row = 0; row < board.length; row++) {
+      fromLeftDiagonal.push(board[row][row]);
+      fromRightDiagonal.push(board[row][board.length - 1 - row]);
     }
     // Check diagonals
     if (checkOneArrayForWinner(fromLeftDiagonal)) {
@@ -134,7 +130,7 @@ function Controller() {
     return false;
   }
 
-  return { checkWinner, testCheckWinner };
+  return { checkWinner };
 }
 
 const controller = Controller();
