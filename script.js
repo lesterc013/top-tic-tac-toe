@@ -292,6 +292,20 @@ function UiController() {
   const resetButton = document.querySelector("#reset-button");
   const changeNameForm = document.querySelector(".change-name-form");
 
+  function createXOElement(whatAlphabet) {
+    const imgElement = document.createElement("img");
+
+    if (whatAlphabet === "X") {
+      imgElement.src = "./assets/apple-svg.svg";
+      imgElement.alt = "Image for X";
+    } else if (whatAlphabet === "O") {
+      imgElement.src = "./assets/hamburger-svg.svg";
+      imgElement.alt = "Image for O";
+    }
+
+    return imgElement;
+  }
+
   // Handle user selecting spots.
   gameBoardContainer.addEventListener("click", (e) => {
     const xCoordinate = e.target.getAttribute("x");
@@ -336,8 +350,10 @@ function UiController() {
         gameCellElement.className = "game-cell";
         gameCellElement.setAttribute("x", `${rowIdx}`);
         gameCellElement.setAttribute("y", `${colIdx}`);
-        gameCellElement.textContent =
-          boardArray[rowIdx][colIdx] === 0 ? "" : boardArray[rowIdx][colIdx];
+        gameCellElement.appendChild(
+          createXOElement(boardArray[rowIdx][colIdx]),
+        );
+
         boardContainer.appendChild(gameCellElement);
       }
     }
