@@ -85,8 +85,15 @@ function GameController(gameBoardObj) {
   const playerOne = Player(1);
   const playerTwo = Player(2);
   const playerSwitcher = createPlayerSwitcher([playerOne, playerTwo]);
-  let currentPlayer = playerSwitcher.getNextPlayer();
+  let currentPlayer = playerSwitcher.getPlayerToMakeMove();
   let isGameOver = false;
+
+  function resetGameController() {
+    // player switcher should restart the current player from 0 index
+    playerSwitcher.setPlayerSequenceFromStart();
+    currentPlayer = playerSwitcher.getPlayerToMakeMove();
+    isGameOver = false;
+  }
 
   function getCurrentPlayer() {
     return currentPlayer;
@@ -136,7 +143,7 @@ function GameController(gameBoardObj) {
       };
     } else {
       // Switch current player to the other one
-      currentPlayer = playerSwitcher.getNextPlayer();
+      currentPlayer = playerSwitcher.getPlayerToMakeMove();
       return {
         status: "next",
         currentPlayerMark: currentPlayer.getMark(),
@@ -146,15 +153,23 @@ function GameController(gameBoardObj) {
 
   function createPlayerSwitcher(playersArray) {
     // Using closure, I maintain the own internal state of index so that I can use it to do the wrap around trick.
-    let index = 0;
+    let playerToMakeMove = 0;
 
-    function getNextPlayer() {
-      const nextPlayer = playersArray[index];
-      index = (index + 1) % playersArray.length;
-      return nextPlayer;
+    function getPlayerToMakeMove() {
+      const player = playersArray[playerToMakeMove];
+      // Updates the index the next time the method is called.
+      playerToMakeMove = (playerToMakeMove + 1) % playersArray.length;
+      return player;
     }
 
-    return { getNextPlayer };
+    function resetPlayerSequence() {
+      playerToMakeMove = 0;
+    }
+
+    return {
+      getPlayerToMakeMove,
+      setPlayerSequenceFromStart: resetPlayerSequence,
+    };
   }
 
   function updateBoardWithUserChoice(x, y, currentPlayer) {
@@ -227,7 +242,7 @@ function GameController(gameBoardObj) {
     return true;
   }
 
-  return { playOneTurn, getCurrentPlayer };
+  return { playOneTurn, getCurrentPlayer, resetGameController };
 }
 
 // TODO: Provide a way for both players to insert their names BEFORE the start of the game. Then it is locked in upon submission. It is reopened if game restarts.
@@ -238,6 +253,7 @@ function UiController() {
   gameBoardObj.createFreshBoard();
   const gameController = GameController(gameBoardObj);
   const gameBoardContainer = document.querySelector(".gameBoard");
+  const messageDiv = document.querySelector(".message");
 
   function startGame() {
     // TODO: If we want to make a restart function, then we will need to have a "reset" board state in Gameboard.
@@ -245,7 +261,6 @@ function UiController() {
     renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
 
     // Store reference to the message div.
-    const messageDiv = document.querySelector(".message");
     // TODO: Reset function - need to reset the GameController state also.
     messageDiv.textContent = `Player ${gameController.getCurrentPlayer().getMark()} turn to select`;
 
@@ -258,6 +273,19 @@ function UiController() {
       renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
       renderMessage(messageDiv, resultOfTurn);
     });
+
+    // Attach event listener to reset button.
+    const resetButton = document.querySelector("#reset-button");
+    resetButton.addEventListener("click", (e) => {
+      resetGame();
+    });
+  }
+
+  function resetGame() {
+    gameBoardObj.createFreshBoard();
+    gameController.resetGameController();
+    renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
+    messageDiv.textContent = `Player ${gameController.getCurrentPlayer().getMark()} turn to select`;
   }
 
   // Yes this is sub-optimal cos I am constantly removing and recreating all html elements in the container.
