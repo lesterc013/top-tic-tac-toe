@@ -79,12 +79,27 @@ function GameController(gameBoardObj) {
   const playerTwo = Player(2);
   const playerSwitcher = createPlayerSwitcher([playerOne, playerTwo]);
   let currentPlayer = playerSwitcher.getNextPlayer();
+  let isGameOver = false;
 
   function getCurrentPlayer() {
     return currentPlayer;
   }
 
+  /**
+   * Called whenever a user clicks a spot on the gameboard.
+   * @param {number} x
+   * @param {number} y
+   * @returns { status, currentPlayerMark } status: Whats the result of the action done. currentPlayerMark: Which player made the action.
+   */
   function playOneTurn(x, y) {
+    // If game is already over then dont do any further actions.
+    // Flag changes if there is a "win" or "draw" condition.
+    if (isGameOver) {
+      return {
+        status: "gameOver",
+      };
+    }
+
     // If a false, tell the user an invalid choice made
     if (!updateBoardWithUserChoice(x, y, currentPlayer)) {
       console.log("Invalid choice");
@@ -99,7 +114,7 @@ function GameController(gameBoardObj) {
     // checkWinner
     if (checkWinner(gameBoardObj.getBoardState())) {
       // true - log out current player as winner. end game
-      console.log(`Winner is Player ${currentPlayer.getMark()}.`);
+      isGameOver = true;
       return {
         status: "win",
         currentPlayerMark: currentPlayer.getMark(),
@@ -107,7 +122,7 @@ function GameController(gameBoardObj) {
       // checkDraw
     } else if (checkDraw(gameBoardObj.getBoardState())) {
       // true - log out draw as conclusion. end game
-      console.log(`No more spots left. Its a draw`);
+      isGameOver = true;
       return {
         status: "draw",
         currentPlayerMark: currentPlayer.getMark(),
@@ -208,6 +223,8 @@ function GameController(gameBoardObj) {
   return { playOneTurn, getCurrentPlayer };
 }
 
+// TODO: Provide a way for both players to insert their names BEFORE the start of the game. Then it is locked in upon submission. It is reopened if game restarts.
+
 function UiController() {
   // All these are states cos I only want one instance and every helper in here requires access to them.
   const gameBoardObj = Gameboard();
@@ -226,13 +243,11 @@ function UiController() {
 
     // Attach event listener to container to handle when a cell is clicked.
     gameBoardContainer.addEventListener("click", (e) => {
-      // playOneTurn based on the xy selected
       const xCoordinate = e.target.getAttribute("x");
       const yCoordinate = e.target.getAttribute("y");
+      // playOneTurn based on the xy selected
       const resultOfTurn = gameController.playOneTurn(xCoordinate, yCoordinate);
-      // render the gameBoard based on the new state
       renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
-      // Display correct message
       renderMessage(messageDiv, resultOfTurn);
     });
   }
@@ -267,6 +282,8 @@ function UiController() {
         break;
       case "repeat":
         messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} please select valid choice.`;
+      case "gameOver":
+        messageDiv.textContent = `Game is already over. No more selecting of spots allowed.`;
     }
   }
 
