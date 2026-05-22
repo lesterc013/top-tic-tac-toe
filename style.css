@@ -43,11 +43,14 @@ input[type="text"] {
   display: grid;
   height: 50%;
   aspect-ratio: 1/1;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
 }
 
 .game-cell {
   border: 1px solid black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .change-name-form {
