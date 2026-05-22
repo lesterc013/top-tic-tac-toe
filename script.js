@@ -351,9 +351,12 @@ function UiController() {
         gameCellElement.className = "game-cell";
         gameCellElement.setAttribute("x", `${rowIdx}`);
         gameCellElement.setAttribute("y", `${colIdx}`);
-        gameCellElement.appendChild(
-          createXOElement(boardArray[rowIdx][colIdx]),
-        );
+
+        if (boardArray[rowIdx][colIdx] !== 0) {
+          gameCellElement.appendChild(
+            createXOElement(boardArray[rowIdx][colIdx]),
+          );
+        }
 
         boardContainer.appendChild(gameCellElement);
       }
@@ -361,24 +364,33 @@ function UiController() {
   }
 
   function updateMessageDiv() {
-    messageDiv.textContent = generateTextToDisplay(
-      gameController.getCurrentGameStatus(),
-      gameController.getCurrentPlayer(),
-    );
+    messageDiv.replaceChildren();
+    const currentPlayer = gameController.getCurrentPlayer();
+    const status = gameController.getCurrentGameStatus();
+    const textSpan = document.createElement("span");
+    textSpan.innerText = generateTextToDisplay(status, currentPlayer);
+
+    if (status !== "draw" && status !== "gameOver") {
+      const playerIconImg = createXOElement(currentPlayer.getMark());
+      messageDiv.appendChild(playerIconImg);
+      messageDiv.appendChild(textSpan);
+    } else {
+      messageDiv.appendChild(textSpan);
+    }
   }
 
   function generateTextToDisplay(status, currentPlayer) {
     switch (status) {
       case "win":
-        return `${currentPlayer.getName()} (${currentPlayer.getMark()}) won.`;
+        return `${currentPlayer.getName()} won!`;
       case "next":
-        return `${currentPlayer.getName()} (${currentPlayer.getMark()}) turn to select.`;
+        return `${currentPlayer.getName()} turn to select..`;
       case "repeat":
-        return `${currentPlayer.getName()} (${currentPlayer.getMark()}) please select valid choice.`;
+        return `${currentPlayer.getName()} please select valid choice!`;
       case "draw":
-        return `Game is a draw`;
+        return `Game is a draw..`;
       case "gameOver":
-        return `Game is already over. No more selecting of spots allowed.`;
+        return `Game is already over! No more selecting of spots allowed!`;
     }
   }
 
