@@ -20,7 +20,13 @@ function Gameboard() {
 
   // Board is created when the Gameboard is invoked.
   for (let i = 0; i < numRows; i++) {
-    gameBoardArray.push(new Array(numCols).fill(0));
+    gameBoardArray.push(new Array(numCols));
+  }
+
+  function createFreshBoard() {
+    gameBoardArray.forEach((rowArray) => {
+      rowArray.fill(0);
+    });
   }
 
   const getBoardState = () => gameBoardArray;
@@ -63,6 +69,7 @@ function Gameboard() {
   };
 
   return {
+    createFreshBoard,
     getBoardState,
     getBoardAsString,
     selectSpot,
@@ -228,6 +235,7 @@ function GameController(gameBoardObj) {
 function UiController() {
   // All these are states cos I only want one instance and every helper in here requires access to them.
   const gameBoardObj = Gameboard();
+  gameBoardObj.createFreshBoard();
   const gameController = GameController(gameBoardObj);
   const gameBoardContainer = document.querySelector(".gameBoard");
 
