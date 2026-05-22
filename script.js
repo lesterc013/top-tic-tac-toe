@@ -3,9 +3,12 @@
 // So when it is this Player's turn to choose a spot, we can update the board with the correct mark
 function Player(playerNumber) {
   const mark = playerNumber;
+  let name = `Player ${mark}`;
 
   const getMark = () => mark;
-  return { getMark };
+  const getName = () => name;
+  const setName = (newName) => (name = newName);
+  return { getMark, getName, setName };
 }
 
 // Gameboard is responsible for maintaining the state of the board
@@ -82,11 +85,18 @@ function Gameboard() {
 // Checks the game state for game over (someone wins or draw)
 function GameController(gameBoardObj) {
   console.log("Game start");
-  const playerOne = Player(1);
-  const playerTwo = Player(2);
-  const playerSwitcher = createPlayerSwitcher([playerOne, playerTwo]);
+  const players = [Player(1), Player(2)];
+  const playerSwitcher = createPlayerSwitcher(players);
   let currentPlayer;
   let isGameOver;
+
+  // Take in the form's information - in the form of what data structure? Array with corresponding index.
+  // Iterate through the players and set the individual's name.
+  function changePlayerNames(newPlayerNames) {
+    for (let i = 0; i < newPlayerNames.length; i++) {
+      players[i].setName(newPlayerNames[i]);
+    }
+  }
 
   function resetGameController() {
     // player switcher should restart the current player from 0 index
@@ -119,7 +129,7 @@ function GameController(gameBoardObj) {
       console.log("Invalid choice");
       return {
         status: "repeat",
-        currentPlayerMark: currentPlayer.getMark(),
+        currentPlayer,
       };
     }
 
@@ -131,7 +141,7 @@ function GameController(gameBoardObj) {
       isGameOver = true;
       return {
         status: "win",
-        currentPlayerMark: currentPlayer.getMark(),
+        currentPlayer,
       };
       // checkDraw
     } else if (checkDraw(gameBoardObj.getBoardState())) {
@@ -139,14 +149,14 @@ function GameController(gameBoardObj) {
       isGameOver = true;
       return {
         status: "draw",
-        currentPlayerMark: currentPlayer.getMark(),
+        currentPlayer,
       };
     } else {
       // Switch current player to the other one
       currentPlayer = playerSwitcher.getPlayerToMakeMove();
       return {
         status: "next",
-        currentPlayerMark: currentPlayer.getMark(),
+        currentPlayer,
       };
     }
   }
@@ -242,7 +252,12 @@ function GameController(gameBoardObj) {
     return true;
   }
 
-  return { playOneTurn, getCurrentPlayer, resetGameController };
+  return {
+    playOneTurn,
+    getCurrentPlayer,
+    changePlayerNames,
+    resetGameController,
+  };
 }
 
 // TODO: Provide a way for both players to insert their names BEFORE the start of the game. Then it is locked in upon submission. It is reopened if game restarts.
@@ -296,16 +311,16 @@ function UiController() {
   function renderMessage(messageDiv, resultOfTurn) {
     switch (resultOfTurn.status) {
       case "win":
-        messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} won.`;
+        messageDiv.textContent = `${resultOfTurn.currentPlayer.getName()} won.`;
         break;
       case "draw":
         messageDiv.textContent = `Game is a draw`;
         break;
       case "next":
-        messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} turn to select.`;
+        messageDiv.textContent = `${resultOfTurn.currentPlayer.getName()} turn to select.`;
         break;
       case "repeat":
-        messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} please select valid choice.`;
+        messageDiv.textContent = `${resultOfTurn.currentPlayer.getName()} please select valid choice.`;
         break;
       case "gameOver":
         messageDiv.textContent = `Game is already over. No more selecting of spots allowed.`;
