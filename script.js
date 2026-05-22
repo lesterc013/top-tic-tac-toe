@@ -281,8 +281,6 @@ function GameController(gameBoardObj) {
   };
 }
 
-// TODO: Provide a way for both players to insert their names BEFORE the start of the game. Then it is locked in upon submission. It is reopened if game restarts.
-
 function UiController() {
   // Important states of the game.
   const gameBoardObj = Gameboard();
