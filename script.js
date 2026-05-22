@@ -1,3 +1,13 @@
+// Player factory
+// Needs to know what Player number is it
+// So when it is this Player's turn to choose a spot, we can update the board with the correct mark
+function Player(playerNumber) {
+  const mark = playerNumber;
+
+  const getMark = () => mark;
+  return { getMark };
+}
+
 // Gameboard is responsible for maintaining the state of the board
 // Data structure representing the board
 // Updating the board when a Player selects a spot
@@ -57,16 +67,6 @@ function Gameboard() {
     getBoardAsString,
     selectSpot,
   };
-}
-
-// Player factory
-// Needs to know what Player number is it
-// So when it is this Player's turn to choose a spot, we can update the board with the correct mark
-function Player(playerNumber) {
-  const mark = playerNumber;
-
-  const getMark = () => mark;
-  return { getMark };
 }
 
 // Starts the game - create the board to use
