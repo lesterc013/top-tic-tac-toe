@@ -85,8 +85,8 @@ function GameController(gameBoardObj) {
   const playerOne = Player(1);
   const playerTwo = Player(2);
   const playerSwitcher = createPlayerSwitcher([playerOne, playerTwo]);
-  let currentPlayer = playerSwitcher.getPlayerToMakeMove();
-  let isGameOver = false;
+  let currentPlayer;
+  let isGameOver;
 
   function resetGameController() {
     // player switcher should restart the current player from 0 index
@@ -250,38 +250,26 @@ function GameController(gameBoardObj) {
 function UiController() {
   // All these are states cos I only want one instance and every helper in here requires access to them.
   const gameBoardObj = Gameboard();
-  gameBoardObj.createFreshBoard();
   const gameController = GameController(gameBoardObj);
   const gameBoardContainer = document.querySelector(".gameBoard");
   const messageDiv = document.querySelector(".message");
 
-  function startGame() {
-    // TODO: If we want to make a restart function, then we will need to have a "reset" board state in Gameboard.
-    // Initial population of the cells in the gameBoard
+  gameBoardContainer.addEventListener("click", (e) => {
+    const xCoordinate = e.target.getAttribute("x");
+    const yCoordinate = e.target.getAttribute("y");
+    // playOneTurn based on the xy selected
+    const resultOfTurn = gameController.playOneTurn(xCoordinate, yCoordinate);
     renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
+    renderMessage(messageDiv, resultOfTurn);
+  });
 
-    // Store reference to the message div.
-    // TODO: Reset function - need to reset the GameController state also.
-    messageDiv.textContent = `Player ${gameController.getCurrentPlayer().getMark()} turn to select`;
+  // Attach event listener to reset button.
+  const resetButton = document.querySelector("#reset-button");
+  resetButton.addEventListener("click", (e) => {
+    startGame();
+  });
 
-    // Attach event listener to container to handle when a cell is clicked.
-    gameBoardContainer.addEventListener("click", (e) => {
-      const xCoordinate = e.target.getAttribute("x");
-      const yCoordinate = e.target.getAttribute("y");
-      // playOneTurn based on the xy selected
-      const resultOfTurn = gameController.playOneTurn(xCoordinate, yCoordinate);
-      renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
-      renderMessage(messageDiv, resultOfTurn);
-    });
-
-    // Attach event listener to reset button.
-    const resetButton = document.querySelector("#reset-button");
-    resetButton.addEventListener("click", (e) => {
-      resetGame();
-    });
-  }
-
-  function resetGame() {
+  function startGame() {
     gameBoardObj.createFreshBoard();
     gameController.resetGameController();
     renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
