@@ -291,10 +291,7 @@ function UiController() {
     // playOneTurn based on the xy selected
     gameController.playOneTurn(xCoordinate, yCoordinate);
     renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
-    renderMessage(
-      gameController.getCurrentGameStatus(),
-      gameController.getCurrentPlayer(),
-    );
+    updateMessageDiv();
   });
 
   // Attach event listener to reset button.
@@ -310,17 +307,14 @@ function UiController() {
       data.get("player-one-name"),
       data.get("player-two-name"),
     ]);
-    renderMessage(
-      gameController.getCurrentGameStatus(),
-      gameController.getCurrentPlayer(),
-    );
+    updateMessageDiv();
   });
 
   function startGame() {
     gameBoardObj.createFreshBoard();
     gameController.resetGameController();
     renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
-    messageDiv.textContent = `Player ${gameController.getCurrentPlayer().getMark()} turn to select`;
+    updateMessageDiv();
   }
 
   // Yes this is sub-optimal cos I am constantly removing and recreating all html elements in the container.
@@ -340,23 +334,25 @@ function UiController() {
     }
   }
 
-  function renderMessage(status, currentPlayer) {
+  function updateMessageDiv() {
+    messageDiv.textContent = generateTextToDisplay(
+      gameController.getCurrentGameStatus(),
+      gameController.getCurrentPlayer(),
+    );
+  }
+
+  function generateTextToDisplay(status, currentPlayer) {
     switch (status) {
       case "win":
-        messageDiv.textContent = `${currentPlayer.getName()} won.`;
-        break;
+        return `${currentPlayer.getName()} won.`;
       case "next":
-        messageDiv.textContent = `${currentPlayer.getName()} turn to select.`;
-        break;
+        return `${currentPlayer.getName()} turn to select.`;
       case "repeat":
-        messageDiv.textContent = `${currentPlayer.getName()} please select valid choice.`;
-        break;
+        return `${currentPlayer.getName()} please select valid choice.`;
       case "draw":
-        messageDiv.textContent = `Game is a draw`;
-        break;
+        return `Game is a draw`;
       case "gameOver":
-        messageDiv.textContent = `Game is already over. No more selecting of spots allowed.`;
-        break;
+        return `Game is already over. No more selecting of spots allowed.`;
     }
   }
 
