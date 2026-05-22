@@ -88,13 +88,14 @@ function GameController(gameBoardObj) {
   const players = [Player(1), Player(2)];
   const playerSwitcher = createPlayerSwitcher(players);
   let currentPlayer;
+  let status = "next";
   let isGameOver;
 
   // Take in the form's information - in the form of what data structure? Array with corresponding index.
   // Iterate through the players and set the individual's name.
   function changePlayerNames(newPlayerNames) {
     for (let i = 0; i < newPlayerNames.length; i++) {
-      players[i].setName(newPlayerNames[i]);
+      players[i].setName(newPlayerNames[i] || `Player ${i + 1}`);
     }
   }
 
@@ -103,6 +104,10 @@ function GameController(gameBoardObj) {
     playerSwitcher.setPlayerSequenceFromStart();
     currentPlayer = playerSwitcher.getPlayerToMakeMove();
     isGameOver = false;
+  }
+
+  function getCurrentGameStatus() {
+    return status;
   }
 
   function getCurrentPlayer() {
@@ -119,16 +124,18 @@ function GameController(gameBoardObj) {
     // If game is already over then dont do any further actions.
     // Flag changes if there is a "win" or "draw" condition.
     if (isGameOver) {
+      status = "gameOver";
       return {
-        status: "gameOver",
+        status,
       };
     }
 
     // If a false, tell the user an invalid choice made
     if (!updateBoardWithUserChoice(x, y, currentPlayer)) {
       console.log("Invalid choice");
+      status = "repeat";
       return {
-        status: "repeat",
+        status,
         currentPlayer,
       };
     }
@@ -139,23 +146,26 @@ function GameController(gameBoardObj) {
     if (checkWinner(gameBoardObj.getBoardState())) {
       // true - log out current player as winner. end game
       isGameOver = true;
+      status = "win";
       return {
-        status: "win",
+        status,
         currentPlayer,
       };
       // checkDraw
     } else if (checkDraw(gameBoardObj.getBoardState())) {
       // true - log out draw as conclusion. end game
       isGameOver = true;
+      status = "draw";
       return {
-        status: "draw",
+        status,
         currentPlayer,
       };
     } else {
       // Switch current player to the other one
       currentPlayer = playerSwitcher.getPlayerToMakeMove();
+      status = "next";
       return {
-        status: "next",
+        status,
         currentPlayer,
       };
     }
@@ -254,6 +264,7 @@ function GameController(gameBoardObj) {
 
   return {
     playOneTurn,
+    getCurrentGameStatus,
     getCurrentPlayer,
     changePlayerNames,
     resetGameController,
@@ -263,25 +274,46 @@ function GameController(gameBoardObj) {
 // TODO: Provide a way for both players to insert their names BEFORE the start of the game. Then it is locked in upon submission. It is reopened if game restarts.
 
 function UiController() {
-  // All these are states cos I only want one instance and every helper in here requires access to them.
+  // Important states of the game.
   const gameBoardObj = Gameboard();
   const gameController = GameController(gameBoardObj);
+
+  // HTML Elements
   const gameBoardContainer = document.querySelector(".gameBoard");
   const messageDiv = document.querySelector(".message");
+  const resetButton = document.querySelector("#reset-button");
+  const changeNameForm = document.querySelector(".change-name-form");
 
+  // Handle user selecting spots.
   gameBoardContainer.addEventListener("click", (e) => {
     const xCoordinate = e.target.getAttribute("x");
     const yCoordinate = e.target.getAttribute("y");
     // playOneTurn based on the xy selected
-    const resultOfTurn = gameController.playOneTurn(xCoordinate, yCoordinate);
+    gameController.playOneTurn(xCoordinate, yCoordinate);
     renderGameBoardContent(gameBoardObj.getBoardState(), gameBoardContainer);
-    renderMessage(messageDiv, resultOfTurn);
+    renderMessage(
+      gameController.getCurrentGameStatus(),
+      gameController.getCurrentPlayer(),
+    );
   });
 
   // Attach event listener to reset button.
-  const resetButton = document.querySelector("#reset-button");
   resetButton.addEventListener("click", (e) => {
     startGame();
+  });
+
+  // Handle change name form submission
+  changeNameForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const data = new FormData(changeNameForm);
+    gameController.changePlayerNames([
+      data.get("player-one-name"),
+      data.get("player-two-name"),
+    ]);
+    renderMessage(
+      gameController.getCurrentGameStatus(),
+      gameController.getCurrentPlayer(),
+    );
   });
 
   function startGame() {
@@ -308,19 +340,19 @@ function UiController() {
     }
   }
 
-  function renderMessage(messageDiv, resultOfTurn) {
-    switch (resultOfTurn.status) {
+  function renderMessage(status, currentPlayer) {
+    switch (status) {
       case "win":
-        messageDiv.textContent = `${resultOfTurn.currentPlayer.getName()} won.`;
+        messageDiv.textContent = `${currentPlayer.getName()} won.`;
+        break;
+      case "next":
+        messageDiv.textContent = `${currentPlayer.getName()} turn to select.`;
+        break;
+      case "repeat":
+        messageDiv.textContent = `${currentPlayer.getName()} please select valid choice.`;
         break;
       case "draw":
         messageDiv.textContent = `Game is a draw`;
-        break;
-      case "next":
-        messageDiv.textContent = `${resultOfTurn.currentPlayer.getName()} turn to select.`;
-        break;
-      case "repeat":
-        messageDiv.textContent = `${resultOfTurn.currentPlayer.getName()} please select valid choice.`;
         break;
       case "gameOver":
         messageDiv.textContent = `Game is already over. No more selecting of spots allowed.`;
