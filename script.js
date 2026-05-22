@@ -306,8 +306,10 @@ function UiController() {
         break;
       case "repeat":
         messageDiv.textContent = `Player ${resultOfTurn.currentPlayerMark} please select valid choice.`;
+        break;
       case "gameOver":
         messageDiv.textContent = `Game is already over. No more selecting of spots allowed.`;
+        break;
     }
   }
 
