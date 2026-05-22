@@ -113,6 +113,7 @@ function GameController(gameBoardObj) {
     // player switcher should restart the current player from 0 index
     playerSwitcher.setPlayerSequenceFromStart();
     currentPlayer = playerSwitcher.getPlayerToMakeMove();
+    status = "next";
     isGameOver = false;
   }
 
