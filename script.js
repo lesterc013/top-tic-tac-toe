@@ -31,14 +31,14 @@ function Gameboard() {
 
   const getBoardState = () => gameBoardArray;
 
-  const getBoardAsString = () => {
+  function getBoardAsString() {
     let displayString = "";
     gameBoardArray.forEach((row) => {
       displayString += `${row}\n`;
     });
     displayString += `----------\n`;
     return displayString;
-  };
+  }
 
   /**
    * Tries to update the board state based on the player mark and the x,y coordinate provided.
