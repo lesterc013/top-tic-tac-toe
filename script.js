@@ -2,8 +2,18 @@
 // Needs to know what Player number is it
 // So when it is this Player's turn to choose a spot, we can update the board with the correct mark
 function Player(playerNumber) {
-  const mark = playerNumber;
-  let name = `Player ${mark}`;
+  let mark;
+
+  if (playerNumber === 1) {
+    mark = "X";
+  } else if (playerNumber === 2) {
+    mark = "O";
+  } else {
+    mark = playerNumber;
+  }
+
+  // Default name.
+  let name = `Player ${playerNumber}`;
 
   const getMark = () => mark;
   const getName = () => name;
@@ -344,11 +354,11 @@ function UiController() {
   function generateTextToDisplay(status, currentPlayer) {
     switch (status) {
       case "win":
-        return `${currentPlayer.getName()} won.`;
+        return `${currentPlayer.getName()} (${currentPlayer.getMark()}) won.`;
       case "next":
-        return `${currentPlayer.getName()} turn to select.`;
+        return `${currentPlayer.getName()} (${currentPlayer.getMark()}) turn to select.`;
       case "repeat":
-        return `${currentPlayer.getName()} please select valid choice.`;
+        return `${currentPlayer.getName()} (${currentPlayer.getMark()}) please select valid choice.`;
       case "draw":
         return `Game is a draw`;
       case "gameOver":
