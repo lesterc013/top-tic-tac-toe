@@ -7,6 +7,8 @@
 :root {
   font-size: 62.5%;
   --standard-font-size: 1.6rem;
+  --bold-font-weight: 400;
+  --default-button-colour: #79a1f8;
 }
 
 html,
@@ -15,12 +17,38 @@ body {
   height: 100%;
 }
 
+button {
+  outline: none;
+  border: none;
+  cursor: pointer;
+  background-color: var(--default-button-colour);
+  color: white;
+  width: 80px;
+  height: 40px;
+  border-radius: 2rem;
+  font-weight: var(--bold-font-weight);
+}
+
 .gameBoard {
   display: grid;
+  height: 50%;
+  aspect-ratio: 1/1;
   grid-template-columns: 1fr 1fr 1fr;
-  grid-template-rows: 1fr 1fr 1fr;
 }
 
 .game-cell {
   border: 1px solid black;
+}
+
+.change-name-form {
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+.input-row {
+  display: flex;
+  gap: 0.5rem;
 }

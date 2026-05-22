@@ -338,7 +338,8 @@ function UiController() {
         gameCellElement.className = "game-cell";
         gameCellElement.setAttribute("x", `${rowIdx}`);
         gameCellElement.setAttribute("y", `${colIdx}`);
-        gameCellElement.textContent = boardArray[rowIdx][colIdx];
+        gameCellElement.textContent =
+          boardArray[rowIdx][colIdx] === 0 ? "" : boardArray[rowIdx][colIdx];
         boardContainer.appendChild(gameCellElement);
       }
     }
